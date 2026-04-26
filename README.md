@@ -48,4 +48,49 @@ This restriction sometimes makes constructor logic less flexible.
 
 To overcome this issue Java 25 introduces Flexible Constructor Bodies. You can now write more flexible constructor code around this(...) or super(...). Allows for better initialization logic and more readable constructors.
 
+## Scoped Values:
+A ScopedValue is a new feature in Java that allows you to share immutable data across methods within a thread and, optionally, its child threads, without having to pass the data explicitly everywhere.
+
+It is designed to be simpler and more efficient than ThreadLocal, avoiding common pitfalls like memory leaks.
+
+Scoped values have a limited lifetime: once the scope ends, the binding automatically disappears, ensuring safe and predictable usage.
+
+For example Suppose you want to pass a user name to multiple threads or methods. You might try ThreadLocal like below
+
+`ThreadLocal<String> currentUser = new ThreadLocal<>();
+currentUser.set("Alice");
+new Thread ( () --> {
+    currentUser.set("Alice");
+    System.out.println("User 1:" + currentUser.get());
+}).start();
+new Thread ( () --> {
+currentUser.set("Alice");
+System.out.println("User 2:" + currentUser.get());
+}).start();`
+
+Problems with ThreadLocal:
+- you must manually set and clear values
+- Can leak memory if not cleared
+- Child threads don't automatically inherit values.
+
+Solution: Scoped Values
+Scoped Values in Java 25 are like ThreadLocal on steriods:
+- They provide a temporary, scoped value for a block of code.
+- Child threads automatically see the value\
+- Once the scope ends, the value disappears automatically
+
+## Key Derivation Function API:
+A Key Dervivation Function (KDF) is a cryptographic function that takes some initial key material (like password, secret, or shared key) and derives a new secure cryptographic key from it
+
+Why it matters:
+- You don't want to use raw passwords or weak keys directly for encryption.
+- KDFs stretch and strengthen the key material, making it safe for cryptograpy.
+
+Common Use Cases:
+- Encrypting files with a password - each file can have a secure key derived from your password
+- Secure communication - generate session keys for client-server communication
+- Cloud Storage - one root key can derive many keys for different files, improving security
+
+In Java 25, the KDF API lets you do this cleanly and safely, for example using PBKDF2 with HMAC SHA-256
+
 
